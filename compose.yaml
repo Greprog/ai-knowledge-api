@@ -54,7 +54,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://@redis:6379/0
       STORAGE__LOCAL_DIR: /app/data/ingestion
-    command: ["celery", "-A", "app.core.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    command: ["celery", "-A", "app.core.celery_app", "worker", "--loglevel=info", "--concurrency=${CELERY_WORKER_CONCURRENCY:-2}"]
     volumes:
       - ./data/ingestion:/app/data/ingestion
       - hf_cache:/root/.cache/huggingface
