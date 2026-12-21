@@ -1,0 +1,28 @@
+# Python virtual environments and caches
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local environment files (never commit!)
+.env
+.env.*
+!.env.example
+
+# Local uploaded files, dumps, and logs
+data/
+chunks_dump.md
+*.log
+
+# Model caches, IDEs, and OS artifacts
+.cache/
+.huggingface/
+.vscode/
+.idea/
+.DS_Store
