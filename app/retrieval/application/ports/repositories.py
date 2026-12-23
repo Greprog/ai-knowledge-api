@@ -1,7 +1,7 @@
 from typing import Protocol
 from uuid import UUID
 
-from app.retrieval.domain.models import RetrievedChunk
+from app.retrieval.application.dto_models import RetrievedChunkDTO
 
 
 class ChunkSearchRepositoryProtocol(Protocol):
@@ -12,4 +12,4 @@ class ChunkSearchRepositoryProtocol(Protocol):
         limit: int,
         min_score: float | None = None,
         document_ids: tuple[UUID, ...] | None = None,
-    ) -> list[RetrievedChunk]: ...
+    ) -> list[RetrievedChunkDTO]: ...

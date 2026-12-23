@@ -1,13 +1,13 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, select, inspect
+from sqlalchemy import Select, inspect, select
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.retrieval.application.dto_models import RetrievedChunkDTO
 from app.retrieval.application.exceptions import RetrievalStorageError
-from app.retrieval.domain.models import RetrievedChunk
 from app.retrieval.infrastructure.persistence.tables import (
     chunks,
     ingestion_attempts,
@@ -21,6 +21,7 @@ _REQUIRED_TABLES = (
     ingestion_document_state,
     ingestion_attempts,
 )
+
 
 class PgVectorChunkSearchRepository:
     def __init__(
@@ -36,7 +37,7 @@ class PgVectorChunkSearchRepository:
         limit: int,
         min_score: float | None = None,
         document_ids: tuple[UUID, ...] | None = None,
-    ) -> list[RetrievedChunk]:
+    ) -> list[RetrievedChunkDTO]:
         if document_ids is not None and len(document_ids) == 0:
             return []
 
@@ -56,7 +57,7 @@ class PgVectorChunkSearchRepository:
                 "Failed to execute vector similarity search."
             ) from exc
 
-        return [self._map_row_to_domain(row) for row in rows]
+        return [self._map_row_to_dto(row) for row in rows]
 
     @staticmethod
     def _build_query(
@@ -110,7 +111,7 @@ class PgVectorChunkSearchRepository:
         return stmt.order_by(distance_expr.asc()).limit(limit)
 
     @staticmethod
-    def _map_row_to_domain(row: Any) -> RetrievedChunk:
+    def _map_row_to_dto(row: Any) -> RetrievedChunkDTO:
         metadata: dict[str, Any] = row.metadata_ or {}
 
         raw_section = metadata.get("section_path")
@@ -132,7 +133,7 @@ class PgVectorChunkSearchRepository:
 
         score = max(0.0, min(1.0, 1.0 - float(row.distance)))
 
-        return RetrievedChunk(
+        return RetrievedChunkDTO(
             chunk_id=row.chunk_id,
             document_id=row.document_id,
             attempt_id=row.attempt_id,
@@ -170,7 +171,8 @@ class PgVectorChunkSearchRepository:
                 )
 
             actual_columns = {
-                col["name"]: col for col in inspector.get_columns(required_table.name)
+                col["name"]: col
+                for col in inspector.get_columns(required_table.name)
             }
             for expected_col in required_table.columns:
                 if expected_col.name not in actual_columns:
