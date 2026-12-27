@@ -18,6 +18,11 @@ class IngestionStorageSettings(BaseModel):
     local_dir: str = "data/ingestion"
     max_file_size_bytes: int = 50 * 1024 * 1024
 
+class AnsweringSettings (BaseModel):
+    default_top_k: int = 10
+    default_min_score: float | None = None
+    max_history_turns: int = 6
+
 
 class Settings(BaseSettings):
     database_url: str
@@ -33,6 +38,10 @@ class Settings(BaseSettings):
 
     embeddings: SentenceTransformersSettings = Field(
         default_factory=SentenceTransformersSettings
+    )
+
+    answering: AnsweringSettings = Field(
+        default_factory=AnsweringSettings
     )
 
     model_config = SettingsConfigDict(
