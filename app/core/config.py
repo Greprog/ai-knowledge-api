@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str
 
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3.5:4b"
     ollama_timeout_seconds: float = 120.0
 
