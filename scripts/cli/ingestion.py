@@ -81,6 +81,7 @@ async def run_ingest_mode(
     print(f"Files can be selected by name from: {DOCUMENTS_DIR}")
     print("Commands:")
     print("  /list   - show files in the documents directory")
+    print("  /all    - add all supported files from the documents directory")
     print("  /queue  - show files currently queued")
     print("  /clear  - clear the current queue")
     print("  /submit - submit queued files and wait for their results")
@@ -120,6 +121,22 @@ async def run_ingest_mode(
             else:
                 print(f"Directory not found: {DOCUMENTS_DIR}")
 
+            continue
+
+        if value == "/all":
+            if not DOCUMENTS_DIR.is_dir():
+                print(f"Directory not found: {DOCUMENTS_DIR}")
+                continue
+            added = 0
+            for path in sorted(DOCUMENTS_DIR.iterdir()):
+                if (
+                    path.is_file()
+                    and path.suffix.lower() in SUPPORTED_TYPES
+                    and path.resolve() not in pending_files
+                ):
+                    pending_files.append(path.resolve())
+                    added += 1
+            print(f"Added {added} file(s) (total queued: {len(pending_files)})")
             continue
 
         if value == "/queue":
