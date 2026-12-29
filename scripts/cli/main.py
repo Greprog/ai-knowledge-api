@@ -73,15 +73,17 @@ async def _run_cli() -> None:
             embeddings=embeddings,
         )
 
-        ingest_use_case = IngestDocumentUseCase(
-            file_storage=LocalFileStorage(
-                storage_dir=Path(settings.storage.local_dir),
-                max_file_size=settings.storage.max_file_size_bytes,
-            ),
-            uow=SQLAlchemyIngestionUnitOfWork(
-                session_factory=session_factory
-            ),
-        )
+        file_storage=LocalFileStorage(
+            storage_dir=Path(settings.storage.local_dir),
+            max_file_size=settings.storage.max_file_size_bytes,
+        ),
+        def create_ingest_use_case() -> IngestDocumentUseCase:
+            return IngestDocumentUseCase(
+                file_storage=file_storage,
+                uow=SQLAlchemyIngestionUnitOfWork(
+                    session_factory=session_factory,
+                ),
+            )
 
         async with httpx2.AsyncClient(
             base_url=settings.ollama_base_url,
@@ -115,7 +117,7 @@ async def _run_cli() -> None:
 
                 elif choice == "2":
                     await run_ingest_mode(
-                        ingest_use_case=ingest_use_case,
+                        ingest_use_case_factory=create_ingest_use_case,
                         session_factory=session_factory,
                     )
 

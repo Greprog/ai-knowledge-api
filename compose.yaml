@@ -124,6 +124,7 @@ services:
     tty: true
     volumes:
       - ./data/ingestion:/app/data/ingestion
+      - ./data/chat_logs:/app/data/chat_logs
       - ./documents:/app/documents:ro
       - hf_cache:/root/.cache/huggingface
     deploy:

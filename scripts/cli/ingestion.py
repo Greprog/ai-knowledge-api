@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 from uuid import UUID, uuid4
+from collections.abc import Callable
 
 from app.ingestion.application.dto_models import DocumentSource
 from app.ingestion.application.use_cases.ingest_document import (
@@ -19,7 +20,7 @@ from scripts.cli.polling import wait_for_completions
 async def submit_documents(
     *,
     file_paths: list[Path],
-    ingest_use_case: IngestDocumentUseCase,
+    ingest_use_case_factory: Callable[[], IngestDocumentUseCase],
     session_factory,
 ) -> None:
     accepted_attempts: dict[UUID, str] = {}
@@ -42,6 +43,7 @@ async def submit_documents(
                 file_size=file_path.stat().st_size,
             )
 
+            ingest_use_case = ingest_use_case_factory()
             accepted = await ingest_use_case.ingest_document(
                 source=source,
                 content=iter_file_chunks(file_path),
@@ -70,7 +72,7 @@ async def submit_documents(
 
 async def run_ingest_mode(
     *,
-    ingest_use_case: IngestDocumentUseCase,
+    ingest_use_case_factory: Callable[[], IngestDocumentUseCase],
     session_factory,
 ) -> None:
     pending_files: list[Path] = []
@@ -151,7 +153,7 @@ async def run_ingest_mode(
 
             await submit_documents(
                 file_paths=batch,
-                ingest_use_case=ingest_use_case,
+                ingest_use_case_factory=ingest_use_case_factory,
                 session_factory=session_factory,
             )
 
