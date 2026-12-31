@@ -76,7 +76,8 @@ async def _run_cli() -> None:
         file_storage=LocalFileStorage(
             storage_dir=Path(settings.storage.local_dir),
             max_file_size=settings.storage.max_file_size_bytes,
-        ),
+        )
+
         def create_ingest_use_case() -> IngestDocumentUseCase:
             return IngestDocumentUseCase(
                 file_storage=file_storage,
@@ -93,7 +94,9 @@ async def _run_cli() -> None:
                 client=client,
                 model=settings.ollama_model,
                 default_parameters=GenerationParameters(
-                    temperature=0.1
+                    temperature=0.1,
+                    context_window=32768,
+                    max_tokens=8192,
                 ),
             )
 

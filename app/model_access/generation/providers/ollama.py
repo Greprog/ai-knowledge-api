@@ -105,6 +105,11 @@ class OllamaGenerationAdapter:
                 if parameters.max_tokens is not None
                 else defaults.max_tokens
             ),
+            "num_ctx": (
+                parameters.context_window
+                if parameters.context_window is not None
+                else defaults.context_window
+            ),            
             "top_p": (
                 parameters.top_p
                 if parameters.top_p is not None
