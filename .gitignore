@@ -16,6 +16,7 @@ htmlcov/
 !.env.example
 
 # Local uploaded files, dumps, and logs
+documents/
 data/
 chunks_dump.md
 *.log

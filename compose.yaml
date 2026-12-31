@@ -92,7 +92,59 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-knowledge-ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  cli:
+    image: ai-knowledge-app:dev
+    build: .
+    container_name: ai-knowledge-cli
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://@redis:6379/0
+      STORAGE__LOCAL_DIR: /app/data/ingestion
+      OLLAMA_BASE_URL: http://ollama:11434
+    command: ["sleep", "infinity"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./data/ingestion:/app/data/ingestion
+      - ./data/chat_logs:/app/data/chat_logs
+      - ./documents:/app/documents:ro
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:
   hf_cache:
+  ollama_data:

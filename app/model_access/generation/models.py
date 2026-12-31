@@ -33,6 +33,10 @@ class GenerationParameters(BaseModel):
         default=None,
         gt=0,
     )
+    context_window: int | None = Field(
+        default=None,
+        gt=0,
+    )
     top_p: float | None = Field(
         default=None,
         gt=0.0,

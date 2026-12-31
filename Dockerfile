@@ -12,6 +12,9 @@ COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-install-project
 
+RUN printf '#!/usr/bin/env sh\ncd /app && exec python -m scripts.cli.main "$@"\n' > /usr/local/bin/cli \
+    && chmod +x /usr/local/bin/cli
+
 COPY README.md alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
